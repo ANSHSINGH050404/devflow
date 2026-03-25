@@ -43,3 +43,17 @@ func (a *CoderAgent) Run(ctx context.Context, plan string) (string, error) {
 Write complete, working code for every file mentioned in the plan.`, plan)
 	return a.generate(ctx, coderSystemPrompt, prompt)
 }
+
+func (a *CoderAgent) Revise(ctx context.Context, plan string, code string, review string) (string, error) {
+	prompt := fmt.Sprintf(`Based on the plan:
+%s
+
+You previously wrote this code:
+%s
+
+The reviewer or execution test found the following issues:
+%s
+
+Please rewrite the complete code to fix all issues. Output ALL files in labeled code blocks.`, plan, code, review)
+	return a.generate(ctx, coderSystemPrompt, prompt)
+}

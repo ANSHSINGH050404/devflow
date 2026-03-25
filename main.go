@@ -3,20 +3,19 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/ANSHSINGH050404/devflow/agents"
+	"github.com/joho/godotenv"
+	"github.com/spf13/cobra"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
-
-	"github.com/ANSHSINGH050404/devflow/agents"
-	"github.com/joho/godotenv"
-
-	"github.com/spf13/cobra"
 )
 
 var (
-	outputDir string
-	model     string
+	outputDir   string
+	model       string
+	interactive bool
 )
 
 func main() {
@@ -49,6 +48,7 @@ func main() {
 	}
 
 	rootCmd.Flags().StringVarP(&outputDir, "output", "o", "", "Output directory (default: ./devflow-output-<timestamp>)")
+	rootCmd.Flags().BoolVarP(&interactive, "interactive", "i", false, "Enable human-in-the-loop interactive mode")
 
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
@@ -87,7 +87,7 @@ func run(task string) error {
 
 	// Create orchestrator and run
 	orch := agents.NewOrchestrator(client)
-	return orch.Execute(ctx, task, outputDir)
+	return orch.Execute(ctx, task, outputDir, interactive)
 }
 
 func printBanner(task, outDir string) {
