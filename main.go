@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ANSHSINGH050404/devflow/agents"
+	"github.com/joho/godotenv"
 
 	"github.com/spf13/cobra"
 )
@@ -55,6 +56,9 @@ func main() {
 }
 
 func run(task string) error {
+	// Try loading .env file, but ignore error if it doesn't exist
+	_ = godotenv.Load()
+
 	// Validate API key
 	apiKey := os.Getenv("GEMINI_API_KEY")
 	if apiKey == "" {
