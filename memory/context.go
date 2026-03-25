@@ -18,12 +18,12 @@ type AgentMessage struct {
 type SharedContext struct {
 	mu       sync.RWMutex
 	messages []AgentMessage
-	Task     string
+	task     string
 }
 
 func NewSharedContext(task string) *SharedContext {
 	return &SharedContext{
-		Task:     task,
+		task:     task,
 		messages: []AgentMessage{},
 	}
 }
@@ -39,13 +39,20 @@ func (c *SharedContext) Add(agent, content string) {
 	})
 }
 
+// GetTask returns the original task
+func (c *SharedContext) GetTask() string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.task
+}
+
 // GetAll returns the full conversation history as a formatted string
 func (c *SharedContext) GetAll() string {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("Original Task: %s\n\n", c.Task))
+	sb.WriteString(fmt.Sprintf("Original Task: %s\n\n", c.task))
 	for _, m := range c.messages {
 		sb.WriteString(fmt.Sprintf("=== %s ===\n%s\n\n", m.Agent, m.Content))
 	}
